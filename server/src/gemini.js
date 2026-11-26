@@ -10,7 +10,7 @@ async function generateWithRetry(params, retries = 2) {
     try {
       return await ai.models.generateContent(params);
     } catch (err) {
-      const retryable = err.status === 503 || err.status === 429;
+      const retryable = err.status === 503;
       if (!retryable || attempt === retries) throw err;
       const wait = 2000 * 2 ** attempt; // 2s, 4s
       console.log(`${params.model}: ${err.status}, retrying in ${wait / 1000}s...`);
