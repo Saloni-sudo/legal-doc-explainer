@@ -1,6 +1,5 @@
 import { generate } from './gemini.js';
 
-
 const SYSTEM_INSTRUCTION=`
 You explain clauses from Indian rent agreements to ordinary tenants.
 Rules:
