@@ -1,7 +1,10 @@
 import express from 'express';
 import { explainClause } from './explain-clause.js';
+import cors from 'cors';
 
 const app = express();
+const allowedOrigins=[process.env.CLIENT_ORIGIN || 'http://localhost:5173'];
+app.use(cors ({origin :allowedOrigins }));
 const PORT = process.env.PORT || 3001 ;
 
 app.use ( express.json ( { limit: '10kb' } ));
