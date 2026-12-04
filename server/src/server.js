@@ -1,3 +1,4 @@
+import { summarizeAgreement } from './summarize-agreement.js';
 import multer from 'multer';
 import { extractPdfText } from './extract-pdf.js';
 import express from 'express';
@@ -8,6 +9,7 @@ const app = express();
 const allowedOrigins=[process.env.CLIENT_ORIGIN || 'http://localhost:5173'];
 app.use(cors ({origin :allowedOrigins }));
 const PORT = process.env.PORT || 3001 ;
+const DISCLAIMER = 'This is not legal advice. Consult a lawyer before signing.';
 
 app.use ( express.json ( { limit: '10kb' } ));
 
@@ -35,26 +37,29 @@ if (!result.ok){
 
 res.json({
     explanation: result.explanation,
-    disclaimer: 'This is general information , not legal advice',
+   
 });
 });
 
 app.post('/api/upload', upload.single('file'), async (req, res) => {
   if (!req.file) {
-    return res.status(400).json({ error: 'No file uploaded.' });
+    return res.status(400).json({ error: 'Please choose a file to upload.' });
+  }
+ 
+  const language = req.body ?.language ?? 'en';
+
+   const extracted = await extractPdfText(req.file.buffer);
+  if (!extracted.ok) {
+    return res.status(400).json({ error: extracted.error });
   }
 
-  const result = await extractPdfText(req.file.buffer);
-
+  const result = await summarizeAgreement(extracted.text, language);
   if (!result.ok) {
-    return res.status(400).json({ error: result.error });
+    const status = result.type === 'validation' ? 400 : 503;
+    return res.status(status).json({ error: result.error });
   }
 
-  res.json({
-    pages: result.pages,
-    characters: result.text.length,
-    preview: result.text.slice(0, 300),
-  });
+ res.json({ pages: extracted.pages, summary: result.summary, disclaimer: DISCLAIMER });
 });
 
 app.use((err, req, res, next) => {
