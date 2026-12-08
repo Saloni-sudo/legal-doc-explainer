@@ -87,7 +87,13 @@ export default function UploadAgreement() {
             {file && <p>Selected: {file.name} ({Math.round(file.size / 1024)} KB)</p>}
             {error && <p style={{ color: 'red' }}>{error}</p>}
 
-            {result && <p>Got {result.pages} page(s) back ✅</p>}
+         {result && (
+        <div style={{ marginTop: '1rem' }}>
+          <h3>Summary ({result.pages} pages)</h3>
+          <p style={{ whiteSpace: 'pre-line' }}>{result.summary}</p>
+          <p style={{ fontStyle: 'italic' }}>⚠️ {result.disclaimer}</p>
+        </div>
+      )}
         </div>
     );
 }
