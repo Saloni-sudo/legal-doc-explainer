@@ -4,6 +4,8 @@ import { extractPdfText } from './extract-pdf.js';
 import express from 'express';
 import { explainClause } from './explain-clause.js';
 import cors from 'cors';
+import { extractKeyTerms } from './extract-key-terms.js';
+import { verifyTerms } from './verify-terms.js';
 
 const app = express();
 const allowedOrigins=[process.env.CLIENT_ORIGIN || 'http://localhost:5173'];
@@ -26,41 +28,51 @@ app.get('/api/health',(req,res) => {
     res.json({ status: 'ok' });
 });
 
-app.post( '/api/explain', async ( req, res)=>{
-    const { clauseText, language } = req.body;
-    const result=await explainClause ( clauseText, language );
+app.post('/api/explain', async (req, res) => {
+  const { clauseText, language } = req.body;
+  const result = await explainClause(clauseText, language);
 
-if (!result.ok){
-     const status = result.type === 'validation' ? 400 : 503;
-     return res.status(status).json({ error: result.error });
-}
-
-res.json({
-    explanation: result.explanation,
-   
-});
-});
-
-app.post('/api/upload', upload.single('file'), async (req, res) => {
-  if (!req.file) {
-    return res.status(400).json({ error: 'Please choose a file to upload.' });
-  }
- 
-  const language = req.body ?.language ?? 'en';
-
-   const extracted = await extractPdfText(req.file.buffer);
-  if (!extracted.ok) {
-    return res.status(400).json({ error: extracted.error });
-  }
-
-  const result = await summarizeAgreement(extracted.text, language);
   if (!result.ok) {
     const status = result.type === 'validation' ? 400 : 503;
     return res.status(status).json({ error: result.error });
   }
 
- res.json({ pages: extracted.pages, summary: result.summary, disclaimer: DISCLAIMER });
+  res.json({ explanation: result.explanation });
 });
+
+app.post('/api/upload', upload.single('file'), async(req,res)=>{
+  if(!req.file){
+    return res.status(400).json({ error: 'please choose a file to upload'});
+  }
+
+  const language = req.body?.language ?? 'en';
+
+  const extracted = await extractPdfText(req.file.buffer);
+  if(!extracted.ok){
+    return res.status(400).json({error : extracted.error });
+  }
+
+  const [summaryResult, termsResult] = await Promise.all([
+    summarizeAgreement(extracted.text, language),
+    extractKeyTerms(extracted.text),
+  ]);
+
+  if (!summaryResult.ok && !termsResult.ok) {
+    const status = summaryResult.type === 'validation' ? 400 : 503;
+    return res.status(status).json({ error: summaryResult.error });
+  }
+
+    res.json({
+    pages: extracted.pages,
+    summary: summaryResult.ok ? summaryResult.summary : null,
+    summaryError: summaryResult.ok ? null : summaryResult.error,
+    terms: termsResult.ok ? verifyTerms(termsResult.terms, extracted.text) : null,
+    termsError: termsResult.ok ? null : termsResult.error,
+    disclaimer: DISCLAIMER,
+  });
+});
+
+
 
 app.use((err, req, res, next) => {
   if (err instanceof multer.MulterError) {
