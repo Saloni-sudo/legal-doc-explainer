@@ -1,6 +1,8 @@
+import KeyTermsGrid from './KeyTermsGrid.jsx';
+import { API_URL } from '../config.js';
 import { useState } from 'react';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
 export default function UploadAgreement() {
@@ -87,13 +89,25 @@ export default function UploadAgreement() {
             {file && <p>Selected: {file.name} ({Math.round(file.size / 1024)} KB)</p>}
             {error && <p style={{ color: 'red' }}>{error}</p>}
 
-         {result && (
-        <div style={{ marginTop: '1rem' }}>
-          <h3>Summary ({result.pages} pages)</h3>
-          <p style={{ whiteSpace: 'pre-line' }}>{result.summary}</p>
-          <p style={{ fontStyle: 'italic' }}>⚠️ {result.disclaimer}</p>
-        </div>
-      )}
+            {result && (
+                <div style={{ marginTop: '1rem' }}>
+                    <h3>Summary ({result.pages} pages)</h3>
+                    {result.summary ? (
+                        <p style={{ whiteSpace: 'pre-line' }}>{result.summary}</p>
+                    ) : (
+                        <p style={{ color: '#b45309' }}>Summary unavailable: {result.summaryError}</p>
+                    )}
+
+                    <h3>Key terms</h3>
+                    {result.terms ? (
+                        <KeyTermsGrid terms={result.terms} />
+                    ) : (
+                        <p style={{ color: '#b45309' }}>Key terms unavailable: {result.termsError}</p>
+                    )}
+
+                    <p style={{ fontStyle: 'italic' }}>⚠️ {result.disclaimer}</p>
+                </div>
+            )}
         </div>
     );
 }
