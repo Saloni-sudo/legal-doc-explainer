@@ -18,9 +18,12 @@ app.use ( express.json ( { limit: '10kb' } ));
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024 },
-  fileFilter: (req, file, cb) => {
-    if (file.mimetype === 'application/pdf') cb(null, true);
-    else cb(new Error('Only PDF files are allowed.'));
+    fileFilter: (req, file, cb) => {
+    if (file.mimetype === 'application/pdf') return cb(null, true);
+    const err = new Error('Only PDF files are allowed.');
+    err.status = 415;
+    err.expose = true;
+    cb(err);
   },
 });
 
@@ -73,17 +76,19 @@ app.post('/api/upload', upload.single('file'), async(req,res)=>{
 });
 
 
-
 app.use((err, req, res, next) => {
   if (err instanceof multer.MulterError) {
     const status = err.code === 'LIMIT_FILE_SIZE' ? 413 : 400;
     const message = err.code === 'LIMIT_FILE_SIZE' ? 'File too large (max 5 MB).' : 'Upload failed. Send one PDF in the "file" field.';
     return res.status(status).json({ error: message });
   }
-  if (err) {
-    return res.status(400).json({ error: err.message });
+
+  if (err.expose) {
+    return res.status(err.status ?? 400).json({ error: err.message });
   }
-  next();
+
+  console.error('Unexpected error:', err);
+  res.status(500).json({ error: 'Something went wrong on our side. Please try again.' });
 });
 
 app.listen( PORT, ()=>{
