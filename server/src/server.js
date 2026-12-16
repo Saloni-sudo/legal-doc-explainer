@@ -6,6 +6,7 @@ import { explainClause } from './explain-clause.js';
 import cors from 'cors';
 import { extractKeyTerms } from './extract-key-terms.js';
 import { verifyTerms } from './verify-terms.js';
+import { connectDB } from './db.js';
 
 const app = express();
 const allowedOrigins=[process.env.CLIENT_ORIGIN || 'http://localhost:5173'];
@@ -91,6 +92,12 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Something went wrong on our side. Please try again.' });
 });
 
+try{
+  await connectDB();
+} catch (err){
+    console.error('Could not connect to MongoDB:', err.message);
+  process.exit(1);
+}
 app.listen( PORT, ()=>{
     console.log ( `Server running on http://localhost:${PORT}`);
 });
