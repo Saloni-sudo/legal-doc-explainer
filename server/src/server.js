@@ -45,6 +45,20 @@ app.post('/api/explain', async (req, res) => {
   res.json({ explanation: result.explanation });
 });
 
+app.get('/api/analyses', async(req,res,next)=>{
+  try{
+    const analyses = await Analysis.find()
+    .sort({createdAt: -1 })
+    .limit(20)
+    .select('fileName pages language createdAt')
+    .lean();
+
+    res.json({ analyses });
+  } catch (err){
+    next(err);
+  }
+});
+
 app.post('/api/upload', upload.single('file'), async (req, res) => {
   if (!req.file) {
     return res.status(400).json({ error: 'please choose a file to upload' });
