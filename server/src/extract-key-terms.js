@@ -1,9 +1,15 @@
 import { generateText, Output, NoObjectGeneratedError } from 'ai';
 import { createGoogle } from '@ai-sdk/google';
+import { createGroq } from '@ai-sdk/groq';
 import { keyTermsSchema } from './key-terms-schema.js';
 
 const google = createGoogle({ apiKey: process.env.GEMINI_API_KEY });
-const MODELS = [process.env.GEMINI_MODEL, process.env.GEMINI_FALLBACK_MODEL];
+const groq = createGroq({ apiKey: process.env.GROQ_API_KEY });
+const MODELS = [
+    { provider: google, name: process.env.GEMINI_MODEL },
+    { provider: google, name: process.env.GEMINI_FALLBACK_MODEL },
+    { provider: groq, name: process.env.GROQ_MODEL },
+].filter((m) => m.name);
 const MAX_CHARS = 30000;
 const TIMEOUT_MS = 25000;
 
@@ -26,10 +32,10 @@ export async function extractKeyTerms(text) {
 
     const safeText = text.replaceAll('<agreement>', '').replaceAll('</agreement>', '');
 
-    for (const modelName of MODELS) {
+    for (const { provider, name: modelName } of MODELS) {
         try {
             const { output } = await generateText({
-                model: google(modelName),
+                model: provider(modelName),
                 system: SYSTEM_INSTRUCTION,
                 prompt: `<agreement>\n${safeText}\n</agreement>`,
                 output: Output.object({ schema: keyTermsSchema }),
