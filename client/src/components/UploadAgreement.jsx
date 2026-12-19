@@ -5,7 +5,7 @@ import { useState } from 'react';
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
-export default function UploadAgreement() {
+export default function UploadAgreement({ onUploaded }) {
     const [file, setFile] = useState(null);
     const [language, setLanguage] = useState('en');
     const [result, setResult] = useState(null);
@@ -61,6 +61,7 @@ export default function UploadAgreement() {
             }
 
             setResult(data);
+            if (data.id) onUploaded?.();
         } catch (err) {
             setError('Could not reach the server.');
         } finally {
