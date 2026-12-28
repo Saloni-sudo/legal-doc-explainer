@@ -14,7 +14,7 @@ export async function searchLaw(question, jurisdiction, limit = 5) {
         queryVector: embeddings[0],
         numCandidates: limit * 20,
         limit,
-        filter: { jurisdiction },
+        filter: { jurisdiction , status: { $ne: 'struck_down' } },
       },
     },
     {
