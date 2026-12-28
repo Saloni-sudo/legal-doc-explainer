@@ -1,9 +1,11 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { extractPdfText } from '../extract-pdf.js';
 
-const INPUT = 'server/knowledge/raw/model-tenancy-act-2021.pdf';
+
+const NAME = process.argv[2] ?? 'model-tenancy-act-2021';
+const INPUT = `server/knowledge/raw/${NAME}.pdf`;
 const OUTPUT_DIR = 'server/knowledge/text';
-const OUTPUT = `${OUTPUT_DIR}/model-tenancy-act-2021.txt`;
+const OUTPUT = `${OUTPUT_DIR}/${NAME}.txt`;
 
 const buffer = await readFile(INPUT);
 const result = await extractPdfText(buffer);
