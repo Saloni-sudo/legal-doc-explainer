@@ -1,8 +1,9 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { embedTexts, EMBEDDING_DIMENSIONS } from './embeddings.js';
 
-const IN_PATH = new URL('../../knowledge/chunks/model-tenancy-act-2021.clean.json', import.meta.url);
-const OUT_PATH = new URL('../../knowledge/chunks/model-tenancy-act-2021.embedded.json', import.meta.url);
+const NAME = process.argv[2] ?? 'model-tenancy-act-2021';
+const IN_PATH = new URL(`../../knowledge/chunks/${NAME}.clean.json`, import.meta.url);
+const OUT_PATH = new URL(`../../knowledge/chunks/${NAME}.embedded.json`, import.meta.url);
 const MAX_CHARS = 7000;
 
 function buildEmbeddingText(chunk){

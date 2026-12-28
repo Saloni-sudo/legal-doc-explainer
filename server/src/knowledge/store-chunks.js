@@ -3,7 +3,8 @@ import mongoose from 'mongoose';
 import { connectDB } from '../db.js';
 import { LawChunk } from '../models/LawChunk.js';
 
-const PATH = new URL('../../knowledge/chunks/model-tenancy-act-2021.embedded.json', import.meta.url);
+const NAME = process.argv[2] ?? 'model-tenancy-act-2021';
+const PATH = new URL(`../../knowledge/chunks/${NAME}.embedded.json`, import.meta.url);
 const chunks = JSON.parse(await readFile(PATH, 'utf8'));
 
 await connectDB();
